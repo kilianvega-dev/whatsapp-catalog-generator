@@ -34,7 +34,7 @@
   .themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
   .theme { position: relative; border: 2px solid var(--line); border-radius: var(--radius); overflow: hidden; cursor: pointer; background: #fafaf8; }
   .theme input { position: absolute; opacity: 0; }
-  .theme img { display: block; width: 100%; aspect-ratio: 210 / 297; object-fit: cover; background: #ddd; }
+  .theme img { display: block; width: 100%; aspect-ratio: 210 / 297; object-fit: contain; background: #e9e7e2; } /* landscape designs fit without cropping */
   .theme span { display: block; padding: 8px 10px; font-weight: 600; font-size: 14px; text-transform: capitalize; }
   .theme:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 
@@ -181,7 +181,7 @@ const themes = await (await fetch("/themes")).json();
 $("#themes").append(...themes.map((t, i) => el("label", { className: "theme" },
   el("input", { type: "radio", name: "theme", value: t, checked: t === "fresco" || (i === 0 && !themes.includes("fresco")) }),
   el("img", { src: `/previews/${t}.jpg`, alt: "", onerror: e => e.target.remove() }),
-  el("span", { textContent: t }))));
+  el("span", { textContent: t.replaceAll("-", " ") }))));
 
 $("#go").onclick = async () => {
   const form = { ...state, brand: $("#brand").value, subtitle: $("#subtitle").value, phone: $("#phone").value,

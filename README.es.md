@@ -26,7 +26,7 @@ npm install
 npm run app            # y abre http://localhost:3000
 ```
 
-La página corre en tu computador (las fotos no se suben a internet), muestra el PDF ya verificado y deja descargarlo. Trae tres diseños: `graphite` (oscuro y dorado), `crema` (crema y terracota, títulos con serifa) y `fresco` (blanco, redondeado, verde azulado).
+La página corre en tu computador (las fotos no se suben a internet), muestra el PDF ya verificado y deja descargarlo. Trae nueve diseños. Seis verticales: `fresco` (el de por defecto), `graphite`, `crema`, `rose-real`, `editorial-blush` y `champana-rosa`. Tres horizontales: `rose-boutique`, `atelier` y `champana-moderno`. La página muestra la portada de cada uno para elegir.
 
 ## Uso rápido (con JSON)
 

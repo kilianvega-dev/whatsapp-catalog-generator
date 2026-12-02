@@ -33,7 +33,18 @@ npm install
 npm run app            # then open http://localhost:3000
 ```
 
-The page runs on your own computer (photos never leave it), shows the verified PDF and lets you download it. Three designs ship: `graphite` (dark + gold), `crema` (cream + terracotta, serif titles) and `fresco` (white, rounded, teal). Any `styles/theme-<name>.css` you add shows up in the picker; a cover screenshot in `app/previews/<name>.jpg` becomes its thumbnail.
+The page runs on your own computer (photos never leave it), shows the verified PDF and lets you download it. Nine designs ship:
+
+| Portrait (A4) | Landscape (A4) |
+|---|---|
+| `fresco` (default): white, rounded, teal | `rose-boutique`: white rounded cards on blush, script titles |
+| `graphite`: dark + gold | `atelier`: blush panels with gold stitching, zigzag product pages |
+| `crema`: cream + terracotta, serif titles | `champana-moderno`: photos with an offset blush block, spaced capitals |
+| `rose-real`: rosy ivory, double gold frame, diamond ornament | |
+| `editorial-blush`: blush cover, big gold section numbers | |
+| `champana-rosa`: photo on top, blush block below, light Jost | |
+
+Any `styles/theme-<name>.css` you add shows up in the picker; a cover screenshot in `app/previews/<name>.jpg` becomes its thumbnail. A theme loads its own fonts by starting with a comment such as `/* fonts: playfair-display/500 dm-sans/400 */` (installed `@fontsource` packages), and switches to landscape with `@page { size: 297mm 210mm }` plus a matching `.page` size.
 
 ## Quick start (JSON)
 
