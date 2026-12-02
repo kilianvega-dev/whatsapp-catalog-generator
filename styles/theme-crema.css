@@ -15,16 +15,16 @@
 .theme-crema .aviso { background: #efe6d8; border-radius: 3mm; padding: 3.5mm 4.5mm; color: #4a3f38; }
 .theme-crema .aviso b { color: var(--fg); }
 
-/* Cover: framed photo, centered serif brand */
-.theme-crema .portada { padding: 14mm 14mm 0; text-align: center; }
-.theme-crema .portada-top { display: flex; flex-direction: column; align-items: center; }
+/* Cover: framed photo, left-aligned serif brand */
+.theme-crema .portada { padding: 14mm 14mm 0; }
+.theme-crema .portada-top { display: flex; flex-direction: column; align-items: flex-start; }
 .theme-crema .portada-pre { font-size: 8.5pt; font-weight: 600; letter-spacing: 7pt; text-transform: uppercase; color: var(--accent); margin-top: 5mm; }
 .theme-crema .portada-marca { font-size: 46pt; line-height: 1; margin-top: 3mm; }
 .theme-crema .portada-sub { font-family: var(--serif); font-style: italic; font-size: 13pt; color: var(--muted); margin-top: 2mm; }
 .theme-crema .portada-foto { flex: 1; min-height: 0; margin: 8mm 0 6mm; border: 1px solid var(--line); }
 .theme-crema .portada-bottom { padding-bottom: 9mm; }
-.theme-crema .portada-bottom .aviso { text-align: left; margin-bottom: 5mm; }
-.theme-crema .redes { display: flex; justify-content: center; gap: 7mm; font-size: 8pt; }
+.theme-crema .portada-bottom .aviso { margin-bottom: 5mm; }
+.theme-crema .redes { display: flex; gap: 7mm; font-size: 8pt; }
 .theme-crema .redes li, .theme-crema .redes a { display: flex; align-items: center; gap: 2mm; }
 .theme-crema .redes svg { color: var(--accent); width: 4.5mm; height: 4.5mm; }
 

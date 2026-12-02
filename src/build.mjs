@@ -147,7 +147,7 @@ const backCoverPage = () => `
   <p class="contra-n">${plan.backCover}</p>
 </section>`;
 
-const css = ["base.css", `theme-${cfg.theme || "graphite"}.css`].map(f => fs.readFileSync(path.join(ROOT, "styles", f), "utf8")).join("\n");
+const css = ["base.css", `theme-${cfg.theme || "fresco"}.css`].map(f => fs.readFileSync(path.join(ROOT, "styles", f), "utf8")).join("\n");
 const html = `<!doctype html>
 <html lang="${esc(cfg.lang || "es")}">
 <head>
@@ -159,7 +159,7 @@ ${fontFaces}
 ${css}
 </style>
 </head>
-<body class="theme-${esc(cfg.theme || "graphite")}">
+<body class="theme-${esc(cfg.theme || "fresco")}">
 <main class="libro">
 ${coverPage()}
 ${tocPage()}

@@ -114,7 +114,7 @@ export function formToConfig(form) {
     brand: (form.brand || "").trim(),
     subtitle: (form.subtitle || "").trim(),
     lang: "es",
-    theme: form.theme || "graphite",
+    theme: form.theme || "fresco",
     ...normalizePhone(form.phone),
     message: "Hola, vi el producto {name} ({code}) en el catálogo y quisiera más información.",
     minPhotos: 1,
