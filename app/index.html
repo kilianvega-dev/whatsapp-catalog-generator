@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generador de catálogos</title>
+<style>
+  :root {
+    --bg: #f4f3ef; --card: #fff; --fg: #1d1d1b; --muted: #6b6a66; --line: #e2e0da;
+    --accent: #128c4a; --accent-soft: #e5f4ec; --danger: #b3261e;
+    --radius: 12px; font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); line-height: 1.45; }
+  main { max-width: 860px; margin: 0 auto; padding: 32px 16px 120px; }
+  header h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: -.3px; }
+  header p { margin: 0 0 28px; color: var(--muted); }
+  section.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; margin-bottom: 18px; }
+  h2 { font-size: 17px; margin: 0 0 16px; display: flex; align-items: center; gap: 10px; }
+  h2 .n { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 13px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+  label { display: flex; flex-direction: column; gap: 5px; font-size: 13px; font-weight: 600; }
+  .grid label { justify-content: flex-end; } /* inputs line up even when one label has a note */
+  label small { font-weight: 400; color: var(--muted); }
+  input, textarea { font: inherit; font-weight: 400; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--fg); width: 100%; }
+  input:focus-visible, textarea:focus-visible, button:focus-visible, .theme:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+  textarea { resize: vertical; min-height: 44px; }
+  button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--line); background: #fff; padding: 8px 14px; color: var(--fg); }
+  button:hover { border-color: #bdbab2; }
+  button.link { border: 0; background: none; color: var(--danger); padding: 4px 6px; font-size: 13px; }
+  button.add { border-style: dashed; color: var(--accent); font-weight: 600; }
+
+  .themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
+  .theme { position: relative; border: 2px solid var(--line); border-radius: var(--radius); overflow: hidden; cursor: pointer; background: #fafaf8; }
+  .theme input { position: absolute; opacity: 0; }
+  .theme img { display: block; width: 100%; aspect-ratio: 210 / 297; object-fit: cover; background: #ddd; }
+  .theme span { display: block; padding: 8px 10px; font-weight: 600; font-size: 14px; text-transform: capitalize; }
+  .theme:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+  .sec { border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; background: #fcfcfa; }
+  .sec-head { display: flex; gap: 10px; align-items: end; margin-bottom: 12px; }
+  .sec-head label { flex: 1; }
+  .prod { border-top: 1px solid var(--line); padding: 14px 0 6px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+  @media (max-width: 640px) { .prod { grid-template-columns: 1fr; } }
+  .prod .full { grid-column: 1 / -1; }
+  .prod-top { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); }
+  .thumbs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .thumb { position: relative; width: 72px; height: 72px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); background: #eee; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb button { position: absolute; top: 2px; right: 2px; width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 0; background: rgba(0,0,0,.65); color: #fff; font-size: 13px; line-height: 1; }
+  .thumb.main::after { content: "Principal"; position: absolute; left: 0; right: 0; bottom: 0; font-size: 10px; text-align: center; background: rgba(18,140,74,.9); color: #fff; }
+  .pick { width: 72px; height: 72px; display: grid; place-items: center; border: 1px dashed #bdbab2; border-radius: 8px; color: var(--muted); font-size: 12px; text-align: center; cursor: pointer; }
+  .pick input { display: none; }
+  .hint { font-size: 12px; color: var(--muted); margin: 4px 0 0; }
+
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,.96); border-top: 1px solid var(--line); padding: 12px 16px; }
+  .bar-in { max-width: 860px; margin: 0 auto; display: flex; gap: 14px; align-items: center; }
+  .bar-in p { flex: 1; margin: 0; font-size: 14px; color: var(--muted); }
+  #go { background: var(--accent); color: #fff; border: 0; font-weight: 700; padding: 12px 22px; font-size: 15px; }
+  #go:disabled { opacity: .6; cursor: progress; }
+  .errors { background: #fdecea; color: var(--danger); border-radius: 8px; padding: 12px 16px; margin-bottom: 18px; white-space: pre-wrap; font-size: 14px; }
+  .errors:empty { display: none; }
+  #result[hidden] { display: none; }
+  #result iframe { width: 100%; height: 80vh; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  #result .actions { display: flex; gap: 10px; margin-bottom: 12px; }
+  #download { background: var(--accent); color: #fff; border-radius: 8px; padding: 9px 16px; font-weight: 700; text-decoration: none; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Generador de catálogos</h1>
+    <p>Llena los datos, elige un diseño y descarga un PDF donde cada foto abre WhatsApp con un mensaje sobre ese producto.</p>
+  </header>
+
+  <div class="errors" id="errors" role="alert"></div>
+
+  <section class="card">
+    <h2><span class="n">1</span>El negocio</h2>
+    <div class="grid">
+      <label>Nombre del negocio <input id="brand" required placeholder="Muebles La Esquina"></label>
+      <label>Subtítulo <small>opcional</small><input id="subtitle" placeholder="Colección 2026"></label>
+      <label>WhatsApp <small>con indicativo; si son 10 dígitos se asume Colombia (+57)</small><input id="phone" required inputmode="tel" placeholder="300 123 4567"></label>
+      <label>Instagram <small>opcional</small><input id="instagram" placeholder="@minegocio"></label>
+      <label class="full" style="grid-column:1/-1">Ubicación <small>opcional, enlace de Google Maps</small><input id="location" type="url" placeholder="https://maps.app.goo.gl/..."></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">2</span>Diseño</h2>
+    <div class="themes" id="themes" role="radiogroup" aria-label="Diseño del catálogo"></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">3</span>Productos</h2>
+    <p class="hint" style="margin:-8px 0 14px">Agrupa los productos en secciones (Salas, Comedores...). Cada producto lleva de 1 a 3 fotos: la primera sale grande.</p>
+    <div id="sections"></div>
+    <button class="add" id="add-section" type="button">+ Agregar sección</button>
+  </section>
+
+  <section class="card" id="result" hidden>
+    <h2>Tu catálogo</h2>
+    <div class="actions"><a id="download" download>Descargar PDF</a></div>
+    <iframe id="preview" title="Vista previa del catálogo"></iframe>
+  </section>
+</main>
+
+<div class="bar"><div class="bar-in">
+  <p id="status">Las fotos se quedan en tu computador; nada se sube a internet.</p>
+  <button id="go" type="button">Generar catálogo</button>
+</div></div>
+
+<script type="module">
+import { formToConfig, validateConfig, slug } from "/lib.mjs";
+
+const $ = s => document.querySelector(s);
+const photos = new Map(); // id -> { b64, url }
+let nextId = 1;
+const state = { sections: [newSection()] };
+
+function newSection() { return { name: "", products: [newProduct()] }; }
+function newProduct() { return { name: "", description: "", photos: [] }; }
+
+// Downscale in the browser: phone photos are 4-12 MB, the PDF only needs ~2000 px. Also turns PNG/WebP into JPEG.
+async function loadPhoto(file) {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
+  const c = Object.assign(document.createElement("canvas"), { width: Math.round(bmp.width * k), height: Math.round(bmp.height * k) });
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.88));
+  const b64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(",")[1]); fr.readAsDataURL(blob); });
+  const id = `f${nextId++}`;
+  photos.set(id, { b64, url: URL.createObjectURL(blob) });
+  return id;
+}
+
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const field = (text, value, onInput, opts = {}) =>
+  el("label", { className: opts.full ? "full" : "" }, text, el(opts.area ? "textarea" : "input", { value, placeholder: opts.placeholder || "", oninput: e => onInput(e.target.value) }));
+
+function render() {
+  const root = $("#sections");
+  root.replaceChildren(...state.sections.map((s, si) => {
+    const head = el("div", { className: "sec-head" },
+      field(`Sección ${si + 1}`, s.name, v => (s.name = v), { placeholder: "Salas" }),
+      state.sections.length > 1 ? el("button", { type: "button", className: "link", textContent: "Quitar sección", onclick: () => { state.sections.splice(si, 1); render(); } }) : "");
+    const prods = s.products.map((p, pi) => {
+      const thumbs = el("div", { className: "thumbs" }, ...p.photos.map((id, i) =>
+        el("div", { className: "thumb" + (i === 0 ? " main" : "") },
+          el("img", { src: photos.get(id).url, alt: `Foto ${i + 1} de ${p.name || "producto"}` }),
+          el("button", { type: "button", textContent: "×", ariaLabel: "Quitar foto", onclick: () => { p.photos.splice(i, 1); render(); } }))));
+      if (p.photos.length < 3) {
+        const input = el("input", { type: "file", accept: "image/*", multiple: true, onchange: async e => {
+          const files = [...e.target.files].slice(0, 3 - p.photos.length);
+          setStatus("Preparando fotos...");
+          try { for (const f of files) p.photos.push(await loadPhoto(f)); setStatus(""); }
+          catch { showErrors(["No se pudo leer una de las fotos. Usa JPG, PNG o WebP."]); }
+          render();
+        } });
+        thumbs.append(el("label", { className: "pick" }, input, "+ Fotos"));
+      }
+      return el("div", { className: "prod" },
+        el("div", { className: "prod-top" }, `Producto ${pi + 1}`,
+          el("button", { type: "button", className: "link", textContent: "Quitar", onclick: () => { s.products.splice(pi, 1); render(); } })),
+        field("Nombre", p.name, v => (p.name = v), { placeholder: "Sofá Milán" }),
+        field("Descripción (opcional)", p.description, v => (p.description = v), { area: true, placeholder: "Tres puestos, tela antifluidos" }),
+        el("div", { className: "full" }, thumbs));
+    });
+    return el("div", { className: "sec" }, head, ...prods,
+      el("button", { type: "button", className: "add", textContent: "+ Agregar producto", onclick: () => { s.products.push(newProduct()); render(); } }));
+  }));
+}
+
+function setStatus(t) { $("#status").textContent = t || "Las fotos se quedan en tu computador; nada se sube a internet."; }
+function showErrors(list) { $("#errors").textContent = list.length ? "Revisa esto:\n• " + list.join("\n• ") : ""; if (list.length) $("#errors").scrollIntoView({ behavior: "smooth", block: "center" }); }
+
+$("#add-section").onclick = () => { state.sections.push(newSection()); render(); };
+
+const themes = await (await fetch("/themes")).json();
+$("#themes").append(...themes.map((t, i) => el("label", { className: "theme" },
+  el("input", { type: "radio", name: "theme", value: t, checked: i === 0 }),
+  el("img", { src: `/previews/${t}.jpg`, alt: "", onerror: e => e.target.remove() }),
+  el("span", { textContent: t }))));
+
+$("#go").onclick = async () => {
+  const form = { ...state, brand: $("#brand").value, subtitle: $("#subtitle").value, phone: $("#phone").value,
+    instagram: $("#instagram").value, location: $("#location").value, theme: document.querySelector("input[name=theme]:checked")?.value };
+  const config = formToConfig(form);
+  const errors = [];
+  if (!config.brand) errors.push("Escribe el nombre del negocio.");
+  if (!/^\d{11,15}$/.test(config.whatsapp)) errors.push("El WhatsApp no parece válido: escribe 10 dígitos o el número con indicativo.");
+  if (!config.sections.length) errors.push("Agrega al menos un producto con nombre y una foto.");
+  if (form.location && !/^https?:\/\//.test(form.location)) errors.push("La ubicación debe ser un enlace que empiece por https://");
+  if (errors.length) return showErrors(errors);
+
+  const used = new Set(config.sections.flatMap(s => s.products.flatMap(p => p.photos)));
+  const payload = { config, photos: Object.fromEntries([...used].map(id => [id, photos.get(id).b64])) };
+  showErrors(validateConfig(config, id => used.has(id)));
+  if ($("#errors").textContent) return;
+
+  $("#go").disabled = true;
+  setStatus("Generando y verificando el PDF... puede tardar un minuto.");
+  try {
+    const res = await fetch("/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    if (!res.ok) { showErrors((await res.json().catch(() => ({}))).errors || [`Error ${res.status}`]); return; }
+    const url = URL.createObjectURL(await res.blob());
+    $("#preview").src = url;
+    Object.assign($("#download"), { href: url, download: `catalogo-${slug(config.brand) || "whatsapp"}.pdf` });
+    $("#result").hidden = false;
+    $("#result").scrollIntoView({ behavior: "smooth" });
+    setStatus("Listo. Revisa el catálogo y descárgalo.");
+  } catch {
+    showErrors(["No hay conexión con el generador. ¿Sigue abierta la terminal con npm run app?"]);
+  } finally {
+    $("#go").disabled = false;
+  }
+};
+
+render();
+</script>
+</body>
+</html>

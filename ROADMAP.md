@@ -6,7 +6,7 @@ Where the generator is going: from a repository you clone into a tool any seller
 |---|---|---|---|
 | [#1](https://github.com/kilianvega-dev/whatsapp-catalog-generator/issues/1) | CLI with `init` / `build` / `pdf`, published to npm | feature | ~5 h |
 | [#2](https://github.com/kilianvega-dev/whatsapp-catalog-generator/issues/2) | JSON Schema for `catalog.json` (editor autocomplete, clearer errors) | feature | ~2 h |
-| [#3](https://github.com/kilianvega-dev/whatsapp-catalog-generator/issues/3) | Three new themes and a `theme` option | feature | ~5 h |
+| [#3](https://github.com/kilianvega-dev/whatsapp-catalog-generator/issues/3) | Three new themes and a `theme` option (two done: `crema` and `fresco`, chosen from the web page) | feature | ~5 h |
 | [#4](https://github.com/kilianvega-dev/whatsapp-catalog-generator/issues/4) | Optional prices with currency formatting, sold-out badge | feature | ~2 h |
 | [#5](https://github.com/kilianvega-dev/whatsapp-catalog-generator/issues/5) | QR code to WhatsApp on cover and back cover | feature | ~1.5 h |
 | [#6](https://github.com/kilianvega-dev/whatsapp-catalog-generator/issues/6) | Accept PNG and WebP photos, report optimization | feature | ~2 h |
@@ -27,5 +27,5 @@ Where the generator is going: from a repository you clone into a tool any seller
 
 ## Out of scope
 
-- Hosting or a web editor: the tool stays local and free to run.
+- Hosting: the web page (`npm run app`) runs locally, so the tool stays free to run.
 - Storing customer data: the catalog only contains the seller's own products.

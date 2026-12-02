@@ -9,6 +9,7 @@
     "node": ">=22.13"
   },
   "scripts": {
+    "app": "node src/app.mjs",
     "build": "node src/build.mjs",
     "pdf": "node src/pdf.mjs",
     "catalog": "node src/build.mjs && node src/pdf.mjs",

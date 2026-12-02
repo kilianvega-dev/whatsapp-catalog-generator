@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { escapeHtml, whatsappLink, fill, slug, validateConfig, planPages } from "../src/lib.mjs";
+import { escapeHtml, whatsappLink, fill, slug, validateConfig, planPages, normalizePhone, formToConfig } from "../src/lib.mjs";
 
 const product = (code, photos = 3) => ({ code, name: `Product ${code}`, photos: Array.from({ length: photos }, (_, i) => `${code}-${i}`) });
 const config = (over = {}) => ({
@@ -65,4 +65,34 @@ test("planPages skips products below minPhotos and drops sections left empty", (
   assert.deepEqual(plan.sections.map(s => s.name), ["Sofás"]);
   assert.deepEqual(plan.sections[0].products.map(p => p.code), ["A"]);
   assert.equal(plan.total, 5);
+});
+
+test("normalizePhone adds 57 to bare 10-digit numbers and formats the display", () => {
+  assert.deepEqual(normalizePhone("300 123 4567"), { whatsapp: "573001234567", whatsappDisplay: "+57 300 123 4567" });
+  assert.deepEqual(normalizePhone("+1 (555) 010-9999"), { whatsapp: "15550109999", whatsappDisplay: "+1 555 010 9999" });
+});
+
+test("formToConfig builds a valid config, skipping empty products and sections", () => {
+  const cfg = formToConfig({
+    brand: " Mi Tienda ", phone: "3001234567", theme: "crema", instagram: "@mitienda",
+    sections: [
+      { name: "Sofás", products: [{ name: "Sofá 1", description: "", photos: ["a", "b"] }, { name: "", photos: ["x"] }] },
+      { name: "Camas", products: [{ name: "Cama", photos: ["c"] }, { name: "Sin fotos", photos: [] }] },
+      { name: "Vacía", products: [] },
+    ],
+  });
+  assert.deepEqual(validateConfig(cfg), []);
+  assert.equal(cfg.brand, "Mi Tienda");
+  assert.equal(cfg.cover, "a");
+  assert.deepEqual(cfg.sections.map(s => [s.name, s.cover, s.products.map(p => p.code)]), [["Sofás", "a", ["S01"]], ["Camas", "c", ["C02"]]]);
+  assert.equal(cfg.sections[0].products[0].description, undefined);
+  assert.equal(cfg.socials[0].url, "https://instagram.com/mitienda");
+  assert.equal(planPages(cfg).total, 7); // cover, toc, 2 dividers, 2 products, back
+});
+
+test("formToConfig with a single section adds no divider page", () => {
+  const cfg = formToConfig({ brand: "X", phone: "573001234567", sections: [{ name: "", products: [{ name: "A", photos: ["a"] }] }] });
+  assert.equal(cfg.sections[0].cover, undefined);
+  assert.equal(cfg.sections[0].name, "Productos");
+  assert.equal(planPages(cfg).total, 4);
 });

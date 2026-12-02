@@ -24,7 +24,18 @@ Built for small furniture stores in Colombia that sell through WhatsApp and Inst
 - Photos are resized and compressed with `sharp`, and are **never cropped** (a client requirement: the whole product must be visible).
 - Config validation with clear errors (missing photos, duplicate product codes, malformed phone numbers).
 
-## Quick start
+## Make a catalog from the web page
+
+No JSON needed: run the generator page, fill in the business, pick a design and add products with their photos.
+
+```bash
+npm install
+npm run app            # then open http://localhost:3000
+```
+
+The page runs on your own computer (photos never leave it), shows the verified PDF and lets you download it. Three designs ship: `graphite` (dark + gold), `crema` (cream + terracotta, serif titles) and `fresco` (white, rounded, teal). Any `styles/theme-<name>.css` you add shows up in the picker; a cover screenshot in `app/previews/<name>.jpg` becomes its thumbnail.
+
+## Quick start (JSON)
 
 Requires Node.js 22.13+ and Chrome, Edge or Chromium installed.
 
@@ -79,6 +90,7 @@ catalog.json ──► src/build.mjs ──► dist/catalog.html + img/ + fonts/
 
 - `src/lib.mjs`: pure functions (link building, template filling, validation, page planning), all unit tested.
 - `src/build.mjs`: renders the HTML from small template functions and prepares assets.
+- `src/app.mjs`: the local web page; it writes the form into a temporary `catalog.json` and runs the two scripts above.
 - `src/pdf.mjs`: prints to PDF and verifies the output; `--screenshots` saves page previews to `docs/`.
 
 ### Design decisions
