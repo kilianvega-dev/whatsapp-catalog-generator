@@ -39,12 +39,19 @@ await Promise.all([...used].map(async id => {
   size[id] = info;
 }));
 
-const FONT_WEIGHTS = [300, 400, 500, 600, 800];
-const fontDir = path.join(ROOT, "node_modules/@fontsource/montserrat/files");
-const fontFaces = FONT_WEIGHTS.map(w => {
-  const file = `montserrat-latin-${w}-normal.woff2`;
-  fs.copyFileSync(path.join(fontDir, file), path.join(OUT, "fonts", file));
-  return `@font-face{font-family:Montserrat;font-weight:${w};src:url(fonts/${file}) format("woff2")}`;
+// A theme lists its fonts in a first-line comment: /* fonts: playfair-display/500 dm-sans/400 jost/300-italic */
+// (@fontsource package / weight[-italic]). Themes without it get Montserrat.
+const theme = cfg.theme || "fresco";
+const themeCss = fs.readFileSync(path.join(ROOT, "styles", `theme-${theme}.css`), "utf8");
+const fontList = themeCss.match(/^\/\* fonts: (.+?) \*\//)?.[1].split(/\s+/) ?? [300, 400, 500, 600, 800].map(w => `montserrat/${w}`);
+const fontFaces = fontList.map(entry => {
+  const [pkg, variant] = entry.split("/");
+  const [weight, style = "normal"] = variant.split("-");
+  const dir = path.join(ROOT, "node_modules/@fontsource", pkg);
+  const family = fs.readFileSync(path.join(dir, `${variant}.css`), "utf8").match(/font-family: '([^']+)'/)[1];
+  const file = `${pkg}-latin-${weight}-${style}.woff2`;
+  fs.copyFileSync(path.join(dir, "files", file), path.join(OUT, "fonts", file));
+  return `@font-face{font-family:"${family}";font-weight:${weight};font-style:${style};src:url(fonts/${file}) format("woff2")}`;
 }).join("\n");
 
 // ---------- Icons ----------
@@ -147,7 +154,7 @@ const backCoverPage = () => `
   <p class="contra-n">${plan.backCover}</p>
 </section>`;
 
-const css = ["base.css", `theme-${cfg.theme || "graphite"}.css`].map(f => fs.readFileSync(path.join(ROOT, "styles", f), "utf8")).join("\n");
+const css = fs.readFileSync(path.join(ROOT, "styles", "base.css"), "utf8") + "\n" + themeCss;
 const html = `<!doctype html>
 <html lang="${esc(cfg.lang || "es")}">
 <head>
@@ -159,7 +166,7 @@ ${fontFaces}
 ${css}
 </style>
 </head>
-<body class="theme-${esc(cfg.theme || "graphite")}">
+<body class="theme-${esc(theme)}">
 <main class="libro">
 ${coverPage()}
 ${tocPage()}

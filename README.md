@@ -24,7 +24,29 @@ Built for small furniture stores in Colombia that sell through WhatsApp and Inst
 - Photos are resized and compressed with `sharp`, and are **never cropped** (a client requirement: the whole product must be visible).
 - Config validation with clear errors (missing photos, duplicate product codes, malformed phone numbers).
 
-## Quick start
+## Make a catalog from the web page
+
+No JSON needed: run the generator page, fill in the business, pick a design and add products with their photos.
+
+```bash
+npm install
+npm run app            # then open http://localhost:3000
+```
+
+The page runs on your own computer (photos never leave it), shows the verified PDF and lets you download it. Nine designs ship:
+
+| Portrait (A4) | Landscape (A4) |
+|---|---|
+| `fresco` (default): white, rounded, teal | `rose-boutique`: white rounded cards on blush, script titles |
+| `graphite`: dark + gold | `atelier`: blush panels with gold stitching, zigzag product pages |
+| `crema`: cream + terracotta, serif titles | `champana-moderno`: photos with an offset blush block, spaced capitals |
+| `rose-real`: rosy ivory, double gold frame, diamond ornament | |
+| `editorial-blush`: blush cover, big gold section numbers | |
+| `champana-rosa`: photo on top, blush block below, light Jost | |
+
+Any `styles/theme-<name>.css` you add shows up in the picker; a cover screenshot in `app/previews/<name>.jpg` becomes its thumbnail. A theme loads its own fonts by starting with a comment such as `/* fonts: playfair-display/500 dm-sans/400 */` (installed `@fontsource` packages), and switches to landscape with `@page { size: 297mm 210mm }` plus a matching `.page` size.
+
+## Quick start (JSON)
 
 Requires Node.js 22.13+ and Chrome, Edge or Chromium installed.
 
@@ -79,6 +101,7 @@ catalog.json ──► src/build.mjs ──► dist/catalog.html + img/ + fonts/
 
 - `src/lib.mjs`: pure functions (link building, template filling, validation, page planning), all unit tested.
 - `src/build.mjs`: renders the HTML from small template functions and prepares assets.
+- `src/app.mjs`: the local web page; it writes the form into a temporary `catalog.json` and runs the two scripts above.
 - `src/pdf.mjs`: prints to PDF and verifies the output; `--screenshots` saves page previews to `docs/`.
 
 ### Design decisions

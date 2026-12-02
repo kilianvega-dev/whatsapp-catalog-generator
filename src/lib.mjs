@@ -57,3 +57,70 @@ export function planPages(cfg) {
   }
   return { sections, backCover: page, total: page };
 }
+
+// Default visible texts (Spanish) for catalogs made from the web form.
+export const DEFAULT_TEXTS = {
+  catalog: "Catálogo",
+  toc: "Tabla de <br>contenido",
+  page: "Pág",
+  contact: "Contactar un asesor",
+  tip: "Toca el globito verde en cualquier foto y escríbenos por WhatsApp",
+  noticeTitle: "¿Tienes alguna duda?",
+  notice: "Toca el globito verde que aparece en cada foto y te llevará directo a nuestro WhatsApp con un mensaje sobre ese producto.",
+  cta: "Consulta medidas, colores y precio por WhatsApp",
+  photoTitle: "Escribir por WhatsApp sobre {name}",
+  mainPhoto: "foto principal",
+  photo: "foto",
+  generalMessage: "Hola, vi el catálogo de {brand} y quisiera más información.",
+  closing: "¿Te gustó algún producto?<br>Escríbenos y te asesoramos.",
+};
+
+/** "+57 300 123 4567" -> { whatsapp: "573001234567", whatsappDisplay: "+57 300 123 4567" } */
+export function normalizePhone(raw) {
+  let d = String(raw || "").replace(/\D/g, "");
+  // shortcut: a bare 10-digit number is assumed Colombian; other countries must type their code
+  if (d.length === 10) d = "57" + d;
+  const local = d.slice(-10);
+  const display = `+${d.slice(0, -10)} ${local.slice(0, 3)} ${local.slice(3, 6)} ${local.slice(6)}`;
+  return { whatsapp: d, whatsappDisplay: d.length > 10 ? display : `+${d}` };
+}
+
+/**
+ * Turns the web form's state into a catalog config.
+ * form: { brand, subtitle, phone, theme, instagram, location, sections: [{ name, products: [{ name, description, photos: [id] }] }] }
+ * Product codes are the section initial plus a running number (S01, S02, C03...), so they are always unique.
+ */
+export function formToConfig(form) {
+  let n = 0;
+  const sections = (form.sections || [])
+    .map(s => ({
+      name: (s.name || "").trim() || "Productos",
+      products: (s.products || []).filter(p => (p.name || "").trim() && p.photos?.length).map(p => ({
+        code: (slug(s.name || "P")[0] || "p").toUpperCase() + String(++n).padStart(2, "0"),
+        name: p.name.trim(),
+        ...((p.description || "").trim() && { description: p.description.trim() }),
+        photos: p.photos,
+      })),
+    }))
+    .filter(s => s.products.length);
+  // A divider page per section only makes sense when there is more than one section.
+  if (sections.length > 1) for (const s of sections) s.cover = s.products[0].photos[0];
+  const ig = (form.instagram || "").trim().replace(/^@/, "");
+  const socials = [
+    ...(ig ? [{ type: "instagram", label: "Instagram", text: "@" + ig, url: `https://instagram.com/${ig}` }] : []),
+    ...((form.location || "").trim() ? [{ type: "location", text: "Ver ubicación", url: form.location.trim() }] : []),
+  ];
+  return {
+    brand: (form.brand || "").trim(),
+    subtitle: (form.subtitle || "").trim(),
+    lang: "es",
+    theme: form.theme || "fresco",
+    ...normalizePhone(form.phone),
+    message: "Hola, vi el producto {name} ({code}) en el catálogo y quisiera más información.",
+    minPhotos: 1,
+    cover: sections[0]?.products[0].photos[0],
+    socials,
+    sections,
+    texts: DEFAULT_TEXTS,
+  };
+}

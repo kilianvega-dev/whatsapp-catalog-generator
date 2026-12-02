@@ -17,7 +17,18 @@ Hecho para mueblerías pequeñas de Colombia que venden por WhatsApp e Instagram
 - Las fotos se redimensionan y comprimen con `sharp` y **nunca se recortan** (el producto se ve completo).
 - Validación de la configuración con errores claros (fotos faltantes, códigos repetidos, números mal escritos).
 
-## Uso rápido
+## Hacer un catálogo desde la página
+
+Sin tocar JSON: abre la página del generador, llena los datos del negocio, elige un diseño y agrega los productos con sus fotos.
+
+```bash
+npm install
+npm run app            # y abre http://localhost:3000
+```
+
+La página corre en tu computador (las fotos no se suben a internet), muestra el PDF ya verificado y deja descargarlo. Trae nueve diseños. Seis verticales: `fresco` (el de por defecto), `graphite`, `crema`, `rose-real`, `editorial-blush` y `champana-rosa`. Tres horizontales: `rose-boutique`, `atelier` y `champana-moderno`. La página muestra la portada de cada uno para elegir.
+
+## Uso rápido (con JSON)
 
 Necesitas Node.js 22.13+ y Chrome, Edge o Chromium instalado.
 
