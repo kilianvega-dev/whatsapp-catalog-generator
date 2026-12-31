@@ -112,4 +112,22 @@ describe("PDF link verification integration", () => {
     assert.match(result.problems[0], /links missing from PDF:/);
     assert.ok(result.problems[0].includes(missingUrl));
   });
+
+  test("the command still verifies the PDF when the project is opened through a linked folder", async () => {
+    const project = path.join(tmpDir, "project");
+    const deps = path.join(project, "node_modules");
+    const link = path.join(tmpDir, "linked-project");
+    fs.mkdirSync(path.join(project, "src"), { recursive: true });
+    fs.copyFileSync(path.join(ROOT, "src/pdf.mjs"), path.join(project, "src/pdf.mjs"));
+    fs.cpSync(distDir, path.join(project, "dist"), { recursive: true });
+    try {
+      fs.symlinkSync(path.join(ROOT, "node_modules"), deps, "junction");
+      fs.symlinkSync(project, link, "junction");
+      const { stdout } = await run(process.execPath, [path.join(link, "src/pdf.mjs")]);
+      assert.match(stdout, /Verification passed/);
+    } finally {
+      // Remove the links themselves first, so the cleanup never reaches the real node_modules
+      for (const p of [link, deps]) if (fs.lstatSync(p, { throwIfNoEntry: false })) fs.unlinkSync(p);
+    }
+  });
 });

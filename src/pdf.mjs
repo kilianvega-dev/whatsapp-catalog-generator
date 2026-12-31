@@ -111,7 +111,7 @@ export async function renderAndVerifyPdf({
   }
 }
 
-const isMain = process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === fileURLToPath(import.meta.url).toLowerCase();
+const isMain = process.argv[1] && fs.realpathSync(process.argv[1]).toLowerCase() === fileURLToPath(import.meta.url).toLowerCase();
 if (isMain) {
   try {
     const result = await renderAndVerifyPdf({ screenshots: process.argv.includes("--screenshots") });

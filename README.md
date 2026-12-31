@@ -53,7 +53,7 @@ Requires Node.js 22.13+ and Chrome, Edge or Chromium installed.
 ```bash
 npm install
 npm run catalog        # builds dist/catalog.html and renders + verifies dist/catalog.pdf
-npm test               # unit tests (node:test)
+npm test               # unit tests + PDF link check (opens the browser)
 ```
 
 If the browser is not auto-detected, set `BROWSER_PATH` to its executable.
