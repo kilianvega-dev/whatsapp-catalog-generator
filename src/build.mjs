@@ -1,5 +1,5 @@
 // Builds dist/catalog.html (+ optimized images, fonts and a links manifest) from a catalog JSON file.
-// Usage: node src/build.mjs [catalog.json]
+// Usage: node src/build.mjs [catalog.json] [outDir]
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,7 +10,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const configPath = path.resolve(process.argv[2] || path.join(ROOT, "catalog.json"));
 const cfg = JSON.parse(fs.readFileSync(configPath, "utf8"));
 const PHOTOS = path.resolve(path.dirname(configPath), cfg.photosDir || "photos");
-const OUT = path.join(ROOT, "dist");
+const OUT = path.resolve(process.argv[3] || path.join(ROOT, "dist"));
 const t = cfg.texts;
 
 const photoPath = id => path.join(PHOTOS, `${id}.jpg`);

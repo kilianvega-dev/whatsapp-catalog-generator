@@ -35,7 +35,7 @@ Necesitas Node.js 22.13+ y Chrome, Edge o Chromium instalado.
 ```bash
 npm install
 npm run catalog        # genera dist/catalog.html y dist/catalog.pdf, y lo verifica
-npm test               # pruebas unitarias
+npm test               # pruebas unitarias + revisión de enlaces del PDF (abre el navegador)
 ```
 
 Si no detecta el navegador, pon su ruta en la variable `BROWSER_PATH`.

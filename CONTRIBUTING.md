@@ -8,7 +8,7 @@ Requires Node.js 22.13+ and Chrome, Edge or Chromium (set `BROWSER_PATH` if it i
 
 ```bash
 npm install
-npm test           # unit tests (node:test)
+npm test           # unit tests + PDF link check (opens the browser)
 npm run catalog    # builds the sample catalog and verifies the PDF
 ```
 
